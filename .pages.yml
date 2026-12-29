@@ -107,6 +107,19 @@ content:
             pattern:
               regex: "^https?://\\S+$"
               message: http 또는 https 주소를 입력합니다.
+          - name: publisher
+            label: 발행처
+            type: string
+            required: true
+            description: 예 Epic Games, SQLite
+          - name: version
+            label: 문서 버전
+            type: string
+            description: 문서에 버전이 있을 때만 적습니다. 예 Unreal Engine 5.8
+          - name: checkedAt
+            label: 확인한 날짜
+            type: date
+            required: true
       - name: sample
         label: 샘플 글
         type: boolean

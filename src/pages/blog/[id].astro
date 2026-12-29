@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPosts } from '../../lib/posts';
-import { categoryUrl, formatDate, getCategory, postUrl, tagUrl } from '../../lib/site';
+import { categoryUrl, formatDate, getCategory, postUrl, sourceMeta, tagUrl } from '../../lib/site';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -72,7 +72,10 @@ const category = getCategory(data.category);
       <h2>참고 자료</h2>
       <ul>
         {data.sources.map((source) => (
-          <li><a href={source.url} rel="noopener">{source.title}</a></li>
+          <li>
+            <a href={source.url} rel="noopener">{source.title}</a>
+            <span>{sourceMeta(source)}</span>
+          </li>
         ))}
       </ul>
     </section>

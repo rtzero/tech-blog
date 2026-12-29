@@ -24,7 +24,15 @@ const blog = defineCollection({
     topicKey: slug,
     version: z.string().min(1),
     sources: z
-      .array(z.strictObject({ title: z.string().min(1), url: z.url({ protocol: /^https?$/ }) }))
+      .array(
+        z.strictObject({
+          title: z.string().min(1),
+          url: z.url({ protocol: /^https?$/ }),
+          publisher: z.string().min(1),
+          version: optional(z.string().min(1)),
+          checkedAt: z.coerce.date(),
+        }),
+      )
       .min(1),
     sample: z.preprocess((value) => value ?? false, z.boolean()),
   }),

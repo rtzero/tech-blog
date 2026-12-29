@@ -27,6 +27,9 @@ export const postUrl = (id: string) => `/blog/${id}/`;
 
 export const tagUrl = (tag: string) => `/tags/${encodeURIComponent(tag)}/`;
 
+export const sourceMeta = (source: { publisher: string; version?: string; checkedAt: Date }) =>
+  [source.publisher, source.version, `${formatDate(source.checkedAt)} 확인`].filter(Boolean).join(' · ');
+
 export function formatDate(date: Date): string {
   return date.toISOString().slice(0, 10).replaceAll('-', '.');
 }

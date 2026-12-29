@@ -8,10 +8,14 @@ tags: [SQLite, 업서트, ON-CONFLICT, 데이터-적재, SQL]
 topicKey: sqlite-upsert
 version: "SQLite 3.45.1"
 sources:
-  - title: SQLite 공식 문서, Upsert
+  - title: UPSERT
     url: https://www.sqlite.org/lang_upsert.html
-  - title: SQLite 공식 문서, ON CONFLICT clause
+    publisher: SQLite
+    checkedAt: 2026-12-29
+  - title: The ON CONFLICT Clause
     url: https://www.sqlite.org/lang_conflict.html
+    publisher: SQLite
+    checkedAt: 2026-12-29
 sample: true
 ---
 
@@ -19,7 +23,7 @@ sample: true
 
 > **한 줄 요약:** `INSERT ... ON CONFLICT`를 쓰면 조회 없이 한 문장으로 삽입과 갱신을 함께 처리할 수 있습니다.
 
-SQLite는 3.24.0 버전부터 UPSERT 문법을 지원합니다. 같은 키의 행이 이미 있을 때 무엇을 할지 문장 안에 적어 둡니다. 아래 예제는 모두 `sqlite3 :memory:`로 실행해 결과를 확인했습니다.
+SQLite는 [3.24.0 버전부터 UPSERT 문법](https://www.sqlite.org/lang_upsert.html#history)을 지원합니다. 같은 키의 행이 이미 있을 때 무엇을 할지 문장 안에 적어 둡니다. 아래 예제는 모두 `sqlite3 :memory:`로 실행해 결과를 확인했습니다.
 
 | 방식 | 기존 행이 있을 때 | 어울리는 경우 |
 | --- | --- | --- |
@@ -56,7 +60,7 @@ SELECT * FROM page_views;
 
 ## 3. excluded로 조건부 갱신하기
 
-`excluded`는 넣으려고 했던 새 값을 가리킵니다. `DO UPDATE` 뒤에 `WHERE`를 붙이면 기존 값보다 새로운 데이터만 반영할 수 있습니다.
+[`excluded`](https://www.sqlite.org/lang_upsert.html)는 넣으려고 했던 새 값을 가리킵니다. `DO UPDATE` 뒤에 `WHERE`를 붙이면 기존 값보다 새로운 데이터만 반영할 수 있습니다.
 
 ```sql
 CREATE TABLE settings (
@@ -95,7 +99,7 @@ SELECT count(*) FROM tags;
 
 ## 5. INSERT OR REPLACE와 다른 점
 
-`INSERT OR REPLACE`는 기존 행을 삭제한 뒤 새 행을 넣습니다. 그래서 지정하지 않은 열은 기본값으로 바뀌고 기본 키도 새로 생깁니다.
+`INSERT OR REPLACE`는 [기존 행을 삭제한 뒤 새 행을 넣습니다](https://www.sqlite.org/lang_conflict.html). 그래서 지정하지 않은 열은 기본값으로 바뀌고 기본 키도 새로 생깁니다.
 
 ```sql
 CREATE TABLE members (id INTEGER PRIMARY KEY, email TEXT UNIQUE, grade TEXT DEFAULT 'basic');
@@ -113,7 +117,7 @@ SELECT * FROM members;
 ## 6. 자주 하는 실수
 
 - `ON CONFLICT`에 적은 열이 기본 키나 UNIQUE 제약이 아니면 오류가 납니다. 실행해 보면 `ON CONFLICT clause does not match any PRIMARY KEY or UNIQUE constraint`가 출력됩니다.
-- `INSERT ... SELECT` 뒤에 UPSERT를 붙일 때는 파서가 `ON`을 조인 조건으로 읽지 않도록 `WHERE true` 같은 조건을 넣습니다.
+- `INSERT ... SELECT` 뒤에 UPSERT를 붙일 때는 파서가 `ON`을 조인 조건으로 읽지 않도록 [`WHERE true` 같은 조건](https://www.sqlite.org/lang_upsert.html#parsing_ambiguity)을 넣습니다.
 
 ## 7. 체크리스트
 
