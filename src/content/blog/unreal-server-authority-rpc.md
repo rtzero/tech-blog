@@ -121,77 +121,31 @@ NetMulticast의 대상은 접속한 전원이 아니라 [그 액터가 관련 �
 
 ## 4. 요청, 검증, 결과로 나눈 코드
 
+아래 코드는 설명에 필요한 선언과 서버 판정만 보여 주는 조각입니다. 클래스 전체와 화면 갱신 코드는 생략했습니다.
+
 ### 상자: 상태와 연출
 
 > **주의:** 이 코드는 Unreal에서 컴파일하지 않았습니다.
 
 ```cpp
-// CoinChest.h
-#pragma once
+// CoinChest.h (일부)
+UPROPERTY(ReplicatedUsing = OnRep_Coins)
+int32 Coins = 15;
 
-#include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
-#include "CoinChest.generated.h"
+UFUNCTION()
+void OnRep_Coins();
 
-class USoundBase;
-class UStaticMeshComponent;
+UFUNCTION(NetMulticast, Unreliable)
+void MulticastPlayTakeSound();
 
-UCLASS()
-class ACoinChest : public AActor
-{
-    GENERATED_BODY()
-
-public:
-    ACoinChest();
-    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-
-    // 서버에서만 성공합니다. 개수가 1 미만이거나 금화가 부족하면 false를 돌려줍니다.
-    bool TakeCoins(int32 Count);
-
-private:
-    UPROPERTY(VisibleAnywhere)
-    TObjectPtr<UStaticMeshComponent> CoinMesh;
-
-    UPROPERTY(EditDefaultsOnly)
-    TObjectPtr<USoundBase> TakeSound;
-
-    UPROPERTY(ReplicatedUsing = OnRep_Coins)
-    int32 Coins = 15;
-
-    UFUNCTION()
-    void OnRep_Coins();
-
-    UFUNCTION(NetMulticast, Unreliable)
-    void MulticastPlayTakeSound();
-
-    void RefreshCoinMesh();
-};
+// 서버에서만 성공합니다. 개수가 1 미만이거나 금화가 부족하면 false를 돌려줍니다.
+bool TakeCoins(int32 Count);
 ```
 
 > **주의:** 이 코드는 Unreal에서 컴파일하지 않았습니다.
 
 ```cpp
-// CoinChest.cpp
-#include "CoinChest.h"
-
-#include "Components/StaticMeshComponent.h"
-#include "Kismet/GameplayStatics.h"
-#include "Net/UnrealNetwork.h"
-#include "Sound/SoundBase.h"
-
-ACoinChest::ACoinChest()
-{
-    bReplicates = true;
-    CoinMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CoinMesh"));
-    RootComponent = CoinMesh;
-}
-
-void ACoinChest::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{
-    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-    DOREPLIFETIME(ACoinChest, Coins);
-}
-
+// CoinChest.cpp (일부)
 bool ACoinChest::TakeCoins(int32 Count)
 {
     if (GetLocalRole() != ROLE_Authority || Count <= 0 || Count > Coins)
@@ -204,24 +158,9 @@ bool ACoinChest::TakeCoins(int32 Count)
     MulticastPlayTakeSound();
     return true;
 }
-
-void ACoinChest::OnRep_Coins()
-{
-    RefreshCoinMesh();
-}
-
-void ACoinChest::RefreshCoinMesh()
-{
-    CoinMesh->SetVisibility(Coins > 0);
-}
-
-void ACoinChest::MulticastPlayTakeSound_Implementation()
-{
-    UGameplayStatics::PlaySoundAtLocation(this, TakeSound, GetActorLocation());
-}
 ```
 
-남은 금화는 복제 속성이고 소리만 NetMulticast입니다. 서버에서 호출한 NetMulticast는 서버에서도 실행됩니다. 클라이언트 중에서는 호출한 순간 접속해 있고 [그 액터가 관련 있다고 판정된 클라이언트](https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8#types-of-rpc)만 받을 수 있고, 나중에 접속한 플레이어에게는 지난 소리가 재생되지 않습니다. 그래서 상태를 알리는 용도로는 맞지 않습니다. Epic도 [RepNotify로 할 수 있는 일이면 RPC 대신 RepNotify를 쓰라고 권합니다](https://dev.epicgames.com/documentation/en-us/unreal-engine/networking-overview-for-unreal-engine?application_version=5.8#networking-tips).
+상자는 생성자에서 `bReplicates = true`로 두고, `GetLifetimeReplicatedProps`에서 `Coins`를 `DOREPLIFETIME`으로 등록합니다. 남은 금화는 복제 속성이고 소리만 NetMulticast입니다. 서버에서 호출한 NetMulticast는 서버에서도 실행됩니다. 클라이언트 중에서는 호출한 순간 접속해 있고 [그 액터가 관련 있다고 판정된 클라이언트](https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8#types-of-rpc)만 받을 수 있고, 나중에 접속한 플레이어에게는 지난 소리가 재생되지 않습니다. 그래서 상태를 알리는 용도로는 맞지 않습니다. Epic도 [RepNotify로 할 수 있는 일이면 RPC 대신 RepNotify를 쓰라고 권합니다](https://dev.epicgames.com/documentation/en-us/unreal-engine/networking-overview-for-unreal-engine?application_version=5.8#networking-tips).
 
 C++에서 `OnRep_` 함수는 [클라이언트가 값을 받았을 때 호출됩니다](https://dev.epicgames.com/documentation/en-us/unreal-engine/replicate-actor-properties-in-unreal-engine?application_version=5.8). 서버는 이 알림을 받지 않으므로 `TakeCoins`에서 `RefreshCoinMesh`를 [직접 부릅니다](https://dev.epicgames.com/documentation/en-us/unreal-engine/multiplayer-programming-quick-start-for-unreal-engine?application_version=5.8#3-making-the-player-respond-to-damage).
 
@@ -230,74 +169,18 @@ C++에서 `OnRep_` 함수는 [클라이언트가 값을 받았을 때 호출됩�
 > **주의:** 이 코드는 Unreal에서 컴파일하지 않았습니다.
 
 ```cpp
-// ExplorerCharacter.h
-#pragma once
+// ExplorerCharacter.h (일부)
+UFUNCTION(Server, Reliable, WithValidation)
+void ServerTakeCoins(ACoinChest* Chest, int32 Count);
 
-#include "CoreMinimal.h"
-#include "GameFramework/Character.h"
-#include "ExplorerCharacter.generated.h"
-
-class ACoinChest;
-
-UCLASS()
-class AExplorerCharacter : public ACharacter
-{
-    GENERATED_BODY()
-
-public:
-    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-
-    // 플레이어 입력 처리에서 호출합니다.
-    void RequestTakeCoins(ACoinChest* Chest, int32 Count);
-
-private:
-    UFUNCTION(Server, Reliable, WithValidation)
-    void ServerTakeCoins(ACoinChest* Chest, int32 Count);
-
-    UFUNCTION(Client, Reliable)
-    void ClientTakeCoinsFailed();
-
-    static constexpr int32 MaxTakeCount = 10;
-    static constexpr double ClientInterval = 0.25;
-    static constexpr double ServerInterval = 0.15;
-    static constexpr double TakeRange = 200.0;
-
-    UPROPERTY(Replicated)
-    int32 Coins = 0;
-
-    double LastRequestTime = -1.0;
-    double LastTakeTime = -1.0;
-};
+UFUNCTION(Client, Reliable)
+void ClientTakeCoinsFailed();
 ```
 
 > **주의:** 이 코드는 Unreal에서 컴파일하지 않았습니다.
 
 ```cpp
-// ExplorerCharacter.cpp
-#include "ExplorerCharacter.h"
-
-#include "CoinChest.h"
-#include "Engine/World.h"
-#include "Net/UnrealNetwork.h"
-
-void AExplorerCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{
-    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-    DOREPLIFETIME_CONDITION(AExplorerCharacter, Coins, COND_OwnerOnly);
-}
-
-void AExplorerCharacter::RequestTakeCoins(ACoinChest* Chest, int32 Count)
-{
-    const double Now = GetWorld()->GetTimeSeconds();
-    if (Now - LastRequestTime < ClientInterval)
-    {
-        return;
-    }
-
-    LastRequestTime = Now;
-    ServerTakeCoins(Chest, FMath::Clamp(Count, 1, MaxTakeCount));
-}
-
+// ExplorerCharacter.cpp (일부). MaxTakeCount, ServerInterval, TakeRange는 예시 상수입니다.
 bool AExplorerCharacter::ServerTakeCoins_Validate(ACoinChest* Chest, int32 Count)
 {
     return Count >= 1 && Count <= MaxTakeCount;
@@ -322,14 +205,9 @@ void AExplorerCharacter::ServerTakeCoins_Implementation(ACoinChest* Chest, int32
 
     Coins += Count;
 }
-
-void AExplorerCharacter::ClientTakeCoinsFailed_Implementation()
-{
-    UE_LOG(LogTemp, Log, TEXT("금화를 꺼내지 못했습니다."));
-}
 ```
 
-클라이언트는 거리나 성공 여부를 보내지 않습니다. 서버가 자기 월드의 위치로 거리를 계산하고 남은 금화를 확인합니다. 캐릭터가 가진 금화는 본인만 알면 되므로 [`COND_OwnerOnly`](https://dev.epicgames.com/documentation/en-us/unreal-engine/replicate-actor-properties-in-unreal-engine?application_version=5.8#replication-condition-reference)로 소유자에게만 보냅니다.
+클라이언트는 입력마다 Server RPC를 바로 보내지 않고, `ClientInterval`로 예시 0.25초 간격을 두고 개수를 1부터 `MaxTakeCount` 사이로 맞춘 뒤 보냅니다. 거리나 성공 여부는 보내지 않습니다. 서버가 자기 월드의 위치로 거리를 계산하고 남은 금화를 확인합니다. 캐릭터가 가진 금화는 본인만 알면 되므로 [`COND_OwnerOnly`](https://dev.epicgames.com/documentation/en-us/unreal-engine/replicate-actor-properties-in-unreal-engine?application_version=5.8#replication-condition-reference)로 소유자에게만 보냅니다.
 
 ## 5. 연결을 끊을 요청과 거절할 요청 구분하기
 
@@ -340,70 +218,7 @@ void AExplorerCharacter::ClientTakeCoinsFailed_Implementation()
 - `_Validate`: 정상 클라이언트라면 보낼 수 없는 값. 예: 음수 개수, 최대치를 넘는 개수
 - `_Implementation`: 지연 때문에 정상 플레이에서도 생길 수 있는 실패. 예: 방금 다른 사람이 금화를 가져감, 조금 멀어짐, 상자가 사라짐
 
-판정 순서만 표준 C++로 옮기면 엔진 없이 확인할 수 있습니다. 아래 코드는 g++ 13.3.0에서 `-std=c++17 -Wall -Wextra -Wpedantic`으로 컴파일해 실행했습니다. Unreal의 네트워크 동작을 시험한 것은 아닙니다.
-
-```cpp
-#include <iostream>
-#include <string>
-#include <vector>
-
-struct Request {
-    std::string label;
-    double time;      // 서버가 요청을 받은 시각(초)
-    double distance;  // 서버가 계산한 상자까지의 거리(cm)
-    int count;        // 클라이언트가 보낸 값
-};
-
-class ChestServer {
-public:
-    std::string handle(const Request& request) {
-        if (request.count < 1 || request.count > kMaxTakeCount) return "연결 종료";
-        if (request.time - lastTakeTime_ < kServerInterval) return "무시";
-        lastTakeTime_ = request.time;
-        if (request.distance > kTakeRange || request.count > coins_) return "거절";
-        coins_ -= request.count;
-        return "승인";
-    }
-
-    int coins() const { return coins_; }
-
-private:
-    static constexpr int kMaxTakeCount = 10;
-    static constexpr double kServerInterval = 0.15;
-    static constexpr double kTakeRange = 200.0;
-
-    int coins_ = 15;
-    double lastTakeTime_ = -1.0;
-};
-
-int main() {
-    const std::vector<Request> requests = {
-        {"정상 요청", 0.00, 120.0, 10},
-        {"0.05초 만에 다시 요청", 0.05, 120.0, 5},
-        {"너무 먼 거리", 0.50, 900.0, 5},
-        {"남은 금화보다 많음", 1.00, 120.0, 10},
-        {"남은 만큼 요청", 1.50, 120.0, 5},
-        {"음수 개수", 2.00, 120.0, -100},
-    };
-
-    ChestServer server;
-    for (const Request& request : requests) {
-        const std::string verdict = server.handle(request);
-        std::cout << request.label << " -> " << verdict << ", 남은 금화 " << server.coins() << '\n';
-    }
-}
-```
-
-```text
-정상 요청 -> 승인, 남은 금화 5
-0.05초 만에 다시 요청 -> 무시, 남은 금화 5
-너무 먼 거리 -> 거절, 남은 금화 5
-남은 금화보다 많음 -> 거절, 남은 금화 5
-남은 만큼 요청 -> 승인, 남은 금화 0
-음수 개수 -> 연결 종료, 남은 금화 0
-```
-
-음수 개수를 막지 않으면 `coins_ -= -100`이 되어 상자의 금화가 오히려 늘어납니다. 클라이언트에서 `Clamp`를 했더라도 서버에서 다시 확인해야 하는 이유입니다.
+개수 검사를 빼면 음수 요청이 `Coins -= Count`를 거쳐 상자의 금화를 오히려 늘립니다. `TakeCoins`도 `Count <= 0`을 거절하는 이유입니다. 클라이언트에서 개수를 맞춰 보냈더라도 서버에서 다시 확인해야 합니다.
 
 ## 6. Reliable을 아껴 쓰는 기준
 
