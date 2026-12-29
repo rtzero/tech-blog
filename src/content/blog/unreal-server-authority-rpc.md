@@ -83,10 +83,13 @@ Unreal의 네트워크 게임에서는 [서버가 유일한 기준 상태를 가
 ```text
 클라이언트 입력
   -> Server RPC (요청)
-  -> 서버: 형식 검증 -> 게임 규칙 판정 -> 상태 변경
-       -> 복제 속성: 관련된 클라이언트의 화면 갱신
-       -> NetMulticast RPC: 소리
-       -> Client RPC: 실패했을 때 요청한 사람에게 알림
+  -> 서버
+       -> 형식 검증 실패: 연결 종료
+       -> 요청 간격 미달: 무시
+       -> 상자 없음, 거리나 잔량 부족: Client RPC로 요청한 사람에게 알림
+       -> 성공: 상태 변경
+            -> 복제 속성: 관련된 클라이언트의 화면 갱신
+            -> NetMulticast RPC: 소리
 ```
 
 ## 2. 호출 위치별 실행 대상
@@ -142,7 +145,7 @@ public:
     ACoinChest();
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-    // 서버에서만 성공합니다. 금화가 부족하면 false를 돌려줍니다.
+    // 서버에서만 성공합니다. 개수가 1 미만이거나 금화가 부족하면 false를 돌려줍니다.
     bool TakeCoins(int32 Count);
 
 private:
@@ -191,7 +194,7 @@ void ACoinChest::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifeti
 
 bool ACoinChest::TakeCoins(int32 Count)
 {
-    if (GetLocalRole() != ROLE_Authority || Count > Coins)
+    if (GetLocalRole() != ROLE_Authority || Count <= 0 || Count > Coins)
     {
         return false;
     }
@@ -218,7 +221,7 @@ void ACoinChest::MulticastPlayTakeSound_Implementation()
 }
 ```
 
-남은 금화는 복제 속성이고 소리만 NetMulticast입니다. NetMulticast는 호출한 순간 접속해 있고 관련 있는 클라이언트에서만 실행되므로, 나중에 들어온 플레이어에게 상태를 알리는 용도로는 맞지 않습니다. Epic도 [RepNotify로 할 수 있는 일이면 RPC 대신 RepNotify를 쓰라고 권합니다](https://dev.epicgames.com/documentation/en-us/unreal-engine/networking-overview-for-unreal-engine?application_version=5.8#networking-tips).
+남은 금화는 복제 속성이고 소리만 NetMulticast입니다. 서버에서 호출한 NetMulticast는 서버에서도 실행됩니다. 클라이언트 중에서는 호출한 순간 접속해 있고 [그 액터가 관련 있다고 판정된 클라이언트](https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8#types-of-rpc)만 받을 수 있고, 나중에 접속한 플레이어에게는 지난 소리가 재생되지 않습니다. 그래서 상태를 알리는 용도로는 맞지 않습니다. Epic도 [RepNotify로 할 수 있는 일이면 RPC 대신 RepNotify를 쓰라고 권합니다](https://dev.epicgames.com/documentation/en-us/unreal-engine/networking-overview-for-unreal-engine?application_version=5.8#networking-tips).
 
 C++에서 `OnRep_` 함수는 [클라이언트가 값을 받았을 때 호출됩니다](https://dev.epicgames.com/documentation/en-us/unreal-engine/replicate-actor-properties-in-unreal-engine?application_version=5.8). 서버는 이 알림을 받지 않으므로 `TakeCoins`에서 `RefreshCoinMesh`를 [직접 부릅니다](https://dev.epicgames.com/documentation/en-us/unreal-engine/multiplayer-programming-quick-start-for-unreal-engine?application_version=5.8#3-making-the-player-respond-to-damage).
 
