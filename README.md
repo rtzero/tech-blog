@@ -60,6 +60,6 @@ npm.cmd run setup:deploy
 npx.cmd cf auth logout
 ```
 
-`setup:deploy`는 `tech-blog` Worker를 만들고 `devnote.rtzero.net`을 연결합니다. 이 Worker만 고칠 수 있는 토큰을 GitHub `production` 환경 시크릿에 저장하고, `main`은 `check`를 통과한 PR을 관리자 계정으로 병합할 때만 바뀌게 제한합니다.
+`setup:deploy`는 `tech-blog` Worker를 만들고 `devnote.rtzero.net`을 연결합니다. 이 Worker만 고칠 수 있는 토큰을 GitHub `production` 환경 시크릿에 저장하고, `main`에는 `protect-main` 규칙을 만들어 최신 `main`을 합친 상태에서 `check`를 통과한 PR만 병합되게 합니다. 직접 push, force push, 삭제는 막고 관리자도 우회할 수 없습니다. `protect-main`이 이미 있으면 바꾸지 않습니다.
 
 이후 배포는 GitHub Actions가 맡습니다. 설정 마지막에 켜는 `DEPLOY_ENABLED` 저장소 변수가 `true`일 때만 배포합니다.
