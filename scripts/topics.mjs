@@ -15,11 +15,14 @@ const EDITABLE = ['title', 'category', 'priority', 'status', 'note'];
 const FIELDS = ['topicKey', ...EDITABLE];
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const MAX_ATTEMPTS = 5;
+const REFILL_AT = 4;
+const REFILL_COUNT = 3;
 
 const USAGE = `사용법: npm run topics -- <명령>
   list                     목록 보기
   pick                     다음에 쓸 주제 보기
   claim [주제 키]          다음 주제나 지정한 주제를 drafted로 바꾸고 초안 시작
+  refill                   새 후보를 제안할 때인지 보기
   add <파일|-> [--approved]  YAML 목록의 글감 추가. 기본 상태는 proposed
   set <주제 키> 항목=값...  title, category, priority, status, note 변경
   next <주제 키>           승인된 주제를 다음 글로 지정`;
@@ -62,6 +65,18 @@ export function pickTopic(topics, posts) {
   return ready
     .filter((topic) => othersAllowed || MAIN_CATEGORIES.includes(topic.category))
     .sort((a, b) => rank(a) - rank(b))[0];
+}
+
+export function planRefill(topics, posts) {
+  const published = new Set(posts.map((post) => post.topicKey));
+  const unpublished = topics.filter((topic) => !published.has(topic.topicKey));
+  const approved = unpublished.filter((topic) => topic.status === 'approved');
+  const proposed = unpublished.filter((topic) => topic.status === 'proposed');
+  const count = approved.length <= REFILL_AT && proposed.length === 0 ? REFILL_COUNT : 0;
+  const mainCount = approved.filter((topic) => MAIN_CATEGORIES.includes(topic.category)).length;
+  // 새 후보와, 새 후보를 더한 전체 목록이 모두 Game과 AI 절반 이상이 되게 합니다.
+  const mainNeeded = Math.max(Math.ceil(count / 2), Math.ceil((approved.length + count) / 2) - mainCount);
+  return { approved, proposed, count, mainNeeded: Math.min(count, mainNeeded) };
 }
 
 function findIndex(topics, key) {
@@ -191,15 +206,24 @@ function parseValues(args) {
 const describe = (topic) =>
   [`${topic.topicKey} [${topic.category}, ${topic.priority}]`, topic.title, topic.note].filter(Boolean).join('\n');
 
+function describeRefill({ approved, proposed, count, mainNeeded }) {
+  const action =
+    count > 0
+      ? `새 후보 ${count}개를 추가하세요. 그중 ${mainNeeded}개 이상은 Game이나 AI로 고릅니다.`
+      : '새 후보를 추가하지 않습니다.';
+  return [`승인된 주제 ${approved.length}개, 승인을 기다리는 후보 ${proposed.length}개`, action, ...proposed.map(describe)].join('\n');
+}
+
 export function runCommand(args, store) {
   const [command, ...rest] = args;
-  if (command === 'list' || command === 'pick') {
+  if (['list', 'pick', 'refill'].includes(command)) {
     const { topics, posts, errors } = store.read();
     if (errors.length > 0) throw new Error(errors.join('\n'));
     if (command === 'pick') {
       const topic = pickTopic(topics, posts);
       return topic ? describe(topic) : '지금 쓸 수 있는 승인된 주제가 없습니다.';
     }
+    if (command === 'refill') return describeRefill(planRefill(topics, posts));
     const published = new Set(posts.map((post) => post.topicKey));
     return topics
       .map((topic) => {

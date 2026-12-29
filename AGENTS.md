@@ -37,6 +37,7 @@ npx cf deploy ./dist --dry-run
 ```bash
 npm run --silent topics -- list                      # 전체 목록과 상태
 npm run --silent topics -- pick                      # 다음에 쓸 주제
+npm run --silent topics -- refill                    # 새 후보를 제안할 때인지 확인
 npm run --silent topics -- add new-topics.yaml       # proposed로 추가
 npm run --silent topics -- add new-topics.yaml --approved
 npm run --silent topics -- set <topicKey> status=approved priority=high "note=메모"
@@ -58,6 +59,20 @@ npm run --silent topics -- next <topicKey>           # 다음 글로 지정
 - `topics` 브랜치는 이 명령으로만 고칩니다. force push하거나 브랜치를 지우지 않고, `main`과 병합하지 않습니다.
 - 목록과 커밋 기록은 공개됩니다. `note`에 비공개 프로젝트 이야기나 회사 정보를 적지 않습니다.
 
+## 글감 보충
+
+승인된 주제가 4개 이하로 남으면 새 후보 3개를 미리 제안합니다. 예약 실행은 초안을 시작한 뒤 `npm run --silent topics -- refill`로 확인하고, 추가하라고 나올 때만 다음을 따릅니다. 승인을 기다리는 후보가 하나라도 있으면 더 넣지 않습니다.
+
+1. 다음 자료에서 후보를 찾고, 근거가 되는 문서를 직접 열어 확인합니다.
+   - Epic Games의 Unreal Engine 릴리스 노트와 공식 문서
+   - `WRITING.md`의 'AI 글'에 적힌 공식 자료
+   - PostgreSQL, Docker, Linux처럼 블로그에서 다루는 주요 기술의 공식 새 버전 소식
+2. 게시한 글이나 목록에 있는 주제와 내용이 겹치면 뺍니다. 키가 달라도 내용이 같으면 겹치는 것으로 보고, `drafted`와 `skipped`인 주제도 포함합니다.
+3. Game과 AI는 `refill`이 알려 준 개수 이상으로 고릅니다. 새 후보와 전체 목록에서 모두 절반 이상을 유지하기 위한 개수입니다.
+4. `note`에 무엇을 다루는지와 근거로 삼은 공식 자료를 한 줄로 적고, `add`로 3개를 한 번에 넣습니다. `--approved`는 붙이지 않습니다.
+
+후보는 사용자가 대화에서 승인해야 `approved`가 됩니다. 보충하지 못해도 초안 PR은 그대로 열고, PR 본문에 이유를 적습니다.
+
 ## 초안 작성 절차
 
 예약 실행은 매주 월요일 오전 9시(한국 시간)이며 한 번에 초안 1편을 만듭니다.
@@ -65,21 +80,32 @@ npm run --silent topics -- next <topicKey>           # 다음 글로 지정
 1. 제목이 `[초안]`으로 시작하는 열린 PR이 있으면 새 글을 만들지 않고 끝냅니다.
 2. `WRITING.md`와 `src/content/blog/`의 모든 글을 읽고, `npm run --silent topics -- list`로 최신 글감 목록을 봅니다.
 3. `npm run --silent topics -- claim`을 실행합니다. `WRITING.md`의 '주제 비율'과 우선순위에 따라 승인된 주제 하나를 고르고 `drafted`로 바꿔 줍니다. 나온 주제로 글을 씁니다. 목록에 `drafted`인데 글이 없고 열리거나 닫힌 PR도 없는 주제가 있으면 중단된 실행이므로, `claim` 대신 그 주제를 이어서 씁니다.
-4. 승인된 Game과 AI 주제가 모두 떨어지면 다른 카테고리로 채우지 않습니다. 글을 쓰는 대신 Game과 AI의 새 후보 3개를 공식 문서와 릴리스 노트에서 찾아 `add`로 바로 넣고 끝냅니다. 승인을 기다리는 Game이나 AI 후보가 이미 있으면 더 넣지 않습니다.
+4. 승인된 Game과 AI 주제가 모두 떨어지면 다른 카테고리로 채우지 않습니다. 글을 쓰는 대신 '글감 보충'의 1, 2, 4번 방법으로 Game과 AI의 새 후보 3개를 바로 넣고, 마지막 답변에 후보의 제목과 한 줄 설명을 적은 뒤 끝냅니다. 승인을 기다리는 Game이나 AI 후보가 이미 있으면 더 넣지 않습니다.
 5. 기존 글과 제목이나 내용이 겹치면 새 글 대신 기존 글을 고치는 PR을 엽니다.
-6. 공식 문서를 직접 열어 현재 버전과 내용을 확인하고 예제 코드를 직접 실행합니다. 확인한 문서는 `WRITING.md`의 '출처와 링크'에 따라 본문과 `sources`에 넣습니다. Unreal 글은 `WRITING.md`의 'Unreal 글'도 따릅니다.
+6. 공식 문서를 직접 열어 현재 버전과 내용을 확인하고 예제 코드를 직접 실행합니다. 확인한 문서는 `WRITING.md`의 '출처와 링크'에 따라 본문과 `sources`에 넣습니다. Unreal 글은 `WRITING.md`의 'Unreal 글'을, AI 글은 'AI 글'을 함께 따릅니다.
 7. `src/content/blog/<topicKey>.md`를 만듭니다. 근거가 부족해 쓸 수 없으면 `set`으로 `status=proposed`로 되돌리고 `note`에 이유를 적은 뒤 끝냅니다.
 8. `npm test`와 `npm run build`를 실행합니다.
-9. 제목 앞에 `[초안]`을 붙여 PR을 엽니다.
+9. '글감 보충'에 따라 남은 주제 수를 확인하고, 필요하면 새 후보를 넣습니다.
+10. 제목 앞에 `[초안]`을 붙여 PR을 엽니다.
 
 PR 본문에는 다음을 적습니다.
 
 - 주제 키(`topicKey`). 나중에 이 주제의 PR을 찾을 때 씁니다.
 - 주제 선정 이유와 최근 10편 중 Game과 AI 글의 수(새 글 포함)
-- 참고 자료와 각 문서에서 확인한 내용
+- 참고 자료와 각 문서에서 확인한 내용. AI 글은 OpenAI와 Anthropic의 공식 자료를 확인한 결과를 적고, 관련 내용이 없으면 없다고 적습니다.
 - 열지 못한 문서. 주소와 이유(접속 차단, 시간 초과 등)를 적습니다. 없으면 `없음`이라고 적습니다.
 - 실행해 본 코드와 결과
 - 검증하지 못한 부분. Unreal에서 컴파일하지 않은 코드는 `Unreal에서 컴파일하지 않음`이라고 따로 표시합니다.
+- 승인을 기다리는 후보. `refill`에 나온 후보가 있을 때만 다음 형식으로 적습니다.
+
+```markdown
+## 새 글감 후보
+
+- **<제목>**: <한 줄 설명>
+
+대화에서 쓰고 싶은 주제를 말하면 승인됩니다. 승인하지 않은 주제는 글로 쓰지 않습니다.
+```
+
 - 사용자가 채울 자리. 다음 문구를 그대로 넣습니다.
 
 ```markdown
