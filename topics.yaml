@@ -1,61 +1,85 @@
 topics:
-  - topicKey: postgresql-explain-analyze
-    title: "[PostgreSQL] 실행 계획 읽는 법 (EXPLAIN ANALYZE)"
-    category: db
+  - topicKey: unreal-server-authority-rpc
+    title: "[Unreal] 서버 권한과 RPC 설계 (Server, Client, NetMulticast)"
+    category: game
     priority: high
-    status: proposed
-    note: 느린 쿼리에서 Seq Scan과 Index Scan을 구분하는 방법
-  - topicKey: mysql-index-principles
-    title: "[MySQL] 복합 인덱스 설계 원칙 (열 순서와 커버링 인덱스)"
-    category: db
-    priority: medium
-    status: proposed
-    note: InnoDB 기준으로 열 순서에 따른 차이 비교
-  - topicKey: http-status-codes-rest
-    title: "[HTTP] REST API 상태 코드 선택 기준 (4xx와 5xx)"
-    category: backend
+    status: approved
+    note: 5.8 문서 기준. 호출 위치별 실행 대상, WithValidation, Reliable을 아껴 쓰는 기준 정리
+  - topicKey: mmorpg-area-of-interest-grid
+    title: "[MMORPG] 공간 격자로 관심 영역 관리하기 (Area of Interest)"
+    category: game
     priority: high
-    status: proposed
-    note: 헷갈리기 쉬운 400, 401, 403, 409, 422 비교
-  - topicKey: python-venv-dependency
-    title: "[Python] 가상 환경과 의존성 고정 (venv와 requirements.txt)"
-    category: backend
-    priority: medium
-    status: proposed
-    note: 표준 라이브러리만으로 재현 가능한 환경 만들기
-  - topicKey: systemd-service-basics
-    title: "[Linux] 서비스를 상시 실행하는 systemd 유닛 작성"
-    category: linux
+    status: approved
+    note: 표준 C++로 실행. 전체 비교와 격자 방식의 거리 검사 횟수를 재고, Unreal의 NetCullDistanceSquared와 연결해 설명
+  - topicKey: server-tick-lag-compensation
+    title: "[게임 서버] 고정 틱과 지연 보상 (서버 되감기)"
+    category: game
     priority: high
-    status: proposed
-    note: .service 파일 작성과 재시작 정책, journalctl 로그 확인
-  - topicKey: linux-disk-usage
-    title: "[Linux] 디스크가 찼을 때 원인 찾기 (df와 du)"
-    category: linux
+    status: approved
+    note: 표준 C++로 실행. 고정 시간 간격 루프와 위치 기록 보간, 되감기 한도를 정하는 기준
+  - topicKey: unreal-replication-graph-iris
+    title: "[Unreal] 대규모 접속용 복제 방식 비교 (Replication Graph와 Iris)"
+    category: game
     priority: medium
-    status: proposed
-    note: inode 부족과 삭제됐지만 열려 있는 파일 확인
-  - topicKey: docker-multistage-build
-    title: "[Docker] 이미지 크기를 줄이는 멀티 스테이지 빌드"
-    category: infra
+    status: approved
+    note: Iris는 5.8 릴리스 노트에서 production-ready, 5.8 기능 문서에서는 Experimental로 표시되므로 두 표기를 모두 밝힘
+  - topicKey: unreal-gas-basics
+    title: "[Unreal] Gameplay Ability System 기본 구조 (Ability, Attribute, Effect)"
+    category: game
+    priority: medium
+    status: approved
+    note: 5.8 문서 기준. 스킬 하나를 예로 각 구성 요소의 역할을 설명
+  - topicKey: unreal-world-partition-streaming
+    title: "[Unreal] World Partition으로 큰 맵을 나눠 불러오기 (런타임 그리드)"
+    category: game
+    priority: medium
+    status: approved
+    note: 5.8 문서 기준. 셀 크기와 로딩 범위, 전용 서버에서의 스트리밍 설정 정리
+  - topicKey: npc-behavior-tree-cpp
+    title: "[게임 AI] NPC 행동 트리 직접 구현하기 (Selector와 Sequence)"
+    category: ai
     priority: high
-    status: proposed
-    note: 빌드 전후 이미지 크기 비교
-  - topicKey: cloudflare-dns-proxy-status
-    title: "[Cloudflare] DNS 레코드의 Proxied와 DNS only 차이"
-    category: infra
-    priority: medium
-    status: proposed
-    note: 외부 서비스 연결 시 선택 기준
-  - topicKey: git-revert-vs-reset
-    title: "[Git] 잘못 올린 커밋 되돌리기 (revert vs reset)"
-    category: infra
-    priority: low
-    status: proposed
-    note: 공유 브랜치와 개인 브랜치에서 각각 쓸 방법
+    status: approved
+    note: 표준 C++로 실행. 추적과 공격 예제를 만들고 Unreal의 Behavior Tree, StateTree와 비교
+  - topicKey: agent-cpp-verification-loop
+    title: "[AI] 코딩 에이전트에게 C++ 작업을 맡기는 방법 (빌드와 테스트 검증 루프)"
+    category: ai
+    priority: high
+    status: approved
+    note: CMake와 CTest로 실행하는 작은 C++ 예제. 컴파일 오류와 테스트 결과를 완료 조건으로 주고 변경을 검토하는 순서
   - topicKey: agent-instructions-file
     title: "[AI] 코딩 에이전트용 저장소 지침 파일 작성법 (AGENTS.md)"
     category: ai
     priority: medium
-    status: proposed
-    note: 빌드 명령, 규칙, 금지 사항을 짧게 정리하는 형식
+    status: approved
+    note: 빌드 명령, 규칙, 금지 사항을 짧게 정리하는 형식. C++ 게임 프로젝트용 예시 포함
+  - topicKey: mcp-game-data-server
+    title: "[MCP] 게임 데이터를 조회하는 MCP 서버 만들기 (Python SDK)"
+    category: ai
+    priority: medium
+    status: approved
+    note: 가상의 아이템 표를 읽기 전용 도구로 제공하고 클라이언트로 호출 결과 확인. API 키 없이 실행
+  - topicKey: matchmaking-session-allocation
+    title: "[게임 서버] 매치메이킹과 세션 배정 흐름 (대기열과 입장 토큰)"
+    category: backend
+    priority: medium
+    status: approved
+    note: 작은 예제로 대기열, 서버 배정, 만료되는 입장 토큰을 구현. Agones의 GameServerAllocation 문서 참고
+  - topicKey: item-trade-transaction
+    title: "[PostgreSQL] 아이템과 재화 거래를 안전하게 처리하는 트랜잭션 (행 잠금과 멱등 키)"
+    category: db
+    priority: high
+    status: approved
+    note: 동시 거래와 중복 요청을 재현. 잠금 순서, CHECK 제약 조건, 요청 키의 UNIQUE 제약 조건 확인
+  - topicKey: docker-multistage-build
+    title: "[Docker] 게임 서버 이미지 크기를 줄이는 멀티 스테이지 빌드"
+    category: infra
+    priority: medium
+    status: approved
+    note: 표준 C++ 서버 예제로 빌드 전후 이미지 크기 비교. Unreal 공식 컨테이너는 5.8 문서에서 Beta임을 표시
+  - topicKey: linux-disk-usage
+    title: "[Linux] 디스크가 찼을 때 원인 찾기 (df와 du)"
+    category: linux
+    priority: medium
+    status: approved
+    note: inode 부족과 삭제됐지만 열려 있는 파일 확인

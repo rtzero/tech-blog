@@ -1,7 +1,8 @@
 [
-  { "id": "db", "name": "DB", "description": "데이터베이스와 SQL을 다룹니다." },
+  { "id": "game", "name": "Game", "description": "Unreal Engine과 MMORPG 서버를 비롯해 게임 개발 전반을 다룹니다." },
+  { "id": "ai", "name": "AI", "description": "AI 도구와 활용 방법, 게임 AI를 다룹니다." },
   { "id": "backend", "name": "Backend", "description": "서버 개발과 프로그래밍 언어를 다룹니다." },
-  { "id": "linux", "name": "Linux", "description": "리눅스 명령어와 시스템 운영을 다룹니다." },
+  { "id": "db", "name": "DB", "description": "데이터베이스와 SQL을 다룹니다." },
   { "id": "infra", "name": "Infra", "description": "배포, 네트워크, 클라우드 구성을 다룹니다." },
-  { "id": "ai", "name": "AI", "description": "AI 도구와 활용 방법을 다룹니다." }
+  { "id": "linux", "name": "Linux", "description": "리눅스 명령어와 시스템 운영을 다룹니다." }
 ]
