@@ -54,6 +54,31 @@ rtzero 개발노트의 모든 글은 이 규칙을 따릅니다. 독자는 실�
 - Unreal에서 컴파일하지 않은 코드는 코드 블록 바로 앞에 `> **주의:** 이 코드는 Unreal에서 컴파일하지 않았습니다.`라고 적습니다. PR에도 표시하고, 시험한 코드처럼 쓰지 않습니다.
 - 핵심 알고리즘은 가능하면 엔진 없이 실행되는 표준 C++ 예제로 만들어 결과를 보여 줍니다.
 
+## AI 글
+
+AI 글을 쓰거나 AI 글감을 찾을 때는 항상 OpenAI, Anthropic(Claude), Google(Gemini)의 공식 자료를 확인합니다. 아래는 찾기 시작할 주소입니다. 글에는 이 목록 대신 내용을 확인한 문서를 링크합니다.
+
+| 회사 | 자료 | 주소 |
+| --- | --- | --- |
+| OpenAI | 공식 글 | https://openai.com/news/ |
+| OpenAI | API 문서와 변경 기록 | https://developers.openai.com/api/docs/changelog |
+| Anthropic | 공식 글 | https://www.anthropic.com/news |
+| Anthropic | 기술 글 | https://www.anthropic.com/engineering |
+| Anthropic | Claude 플랫폼 문서와 변경 기록 | https://platform.claude.com/docs/en/release-notes/overview |
+| Anthropic | Claude Code 문서 | https://code.claude.com/docs/en/overview |
+| Google | Gemini 공식 글 | https://blog.google/products-and-platforms/products/gemini/ |
+| Google | Google DeepMind 공식 글 | https://deepmind.google/blog/ |
+| Google | Gemini API 문서 | https://aistudio.google.com/docs |
+| Google | Gemini API 변경 기록 | https://aistudio.google.com/docs/changelog |
+
+Gemini 공식 글 페이지에서 목록이 보이지 않으면 [RSS](https://blog.google/products-and-platforms/products/gemini/rss/)로 확인합니다.
+
+- 주제가 다른 회사나 기술이면 그쪽의 공식 자료, 표준, 논문도 확인합니다.
+- 세 회사의 자료는 항상 확인하되, 주제와 상관없으면 링크하지 않습니다.
+- 기능, 가격, 사용법은 공식 문서에서 확인하고 그 문서를 링크합니다.
+- 회사가 발표한 성능 수치는 `Anthropic 자사 발표 기준`처럼 누가 발표했는지 본문에 밝힙니다.
+- Reddit, Hacker News 같은 커뮤니티 글은 자동으로 모으지 않고 근거로 쓰지 않습니다.
+
 ## Frontmatter
 
 파일 이름은 `src/content/blog/<topicKey>.md`입니다.

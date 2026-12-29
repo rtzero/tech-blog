@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { stringify } from 'yaml';
-import { changes, createStore, pickTopic, runCommand, validateTopics } from './topics.mjs';
+import { changes, createStore, pickTopic, planRefill, runCommand, validateTopics } from './topics.mjs';
 
 const topic = (topicKey, overrides = {}) => ({
   topicKey,
@@ -45,6 +45,32 @@ test('우선순위가 같으면 직전 글과 다른 카테고리를 고른다',
 
 test('next로 지정한 주제는 비율보다 먼저 고른다', () => {
   assert.equal(pickKey([topic('game', { priority: 'high' }), topic('db', { category: 'db', priority: 'next' })]), 'db');
+});
+
+test('승인된 주제가 4개 이하이고 기다리는 후보가 없을 때만 보충한다', () => {
+  const approved = (count) => Array.from({ length: count }, (_, i) => topic(`t${i}`));
+  const count = (topics, posts = []) => planRefill(topics, posts).count;
+  assert.equal(count(approved(5)), 0);
+  assert.equal(count(approved(4)), 3);
+  assert.equal(count([]), 3);
+  assert.equal(count(approved(5), [post('t0', 'game', 1)]), 3);
+  assert.equal(count([...approved(4), topic('drafted', { status: 'drafted' }), topic('skipped', { status: 'skipped' })]), 3);
+  assert.equal(count([...approved(4), topic('waiting', { status: 'proposed', category: 'db' })]), 0);
+});
+
+test('보충한 뒤에도 Game과 AI가 절반 이상이 되게 한다', () => {
+  const needed = (mainCount, otherCount) =>
+    planRefill(
+      [
+        ...Array.from({ length: mainCount }, (_, i) => topic(`m${i}`, { category: i % 2 ? 'ai' : 'game' })),
+        ...Array.from({ length: otherCount }, (_, i) => topic(`o${i}`, { category: 'db' })),
+      ],
+      [],
+    ).mainNeeded;
+  assert.equal(needed(4, 0), 2);
+  assert.equal(needed(2, 2), 2);
+  assert.equal(needed(1, 3), 3);
+  assert.equal(needed(0, 4), 3);
 });
 
 test('형식이 잘못된 목록을 찾는다', () => {
@@ -104,6 +130,15 @@ test('추가, 변경, 다음 글 지정을 바로 반영하고 작업 폴더는 
   assert.match(runCommand(['pick'], store), /^two/);
   assert.equal(git(join(dir, 'a'), 'status', '--porcelain'), '');
   assert.equal(git(join(dir, 'a'), 'worktree', 'list').split('\n').length, 1);
+});
+
+test('보충할 때를 알려 주고 후보를 넣으면 멈춘다', () => {
+  const store = createStore(join(dir, 'a'));
+  assert.match(runCommand(['refill'], store), /승인된 주제 2개, 승인을 기다리는 후보 0개\n새 후보 3개를 추가하세요\. 그중 2개 이상/);
+  const input = join(dir, 'new.yaml');
+  writeFileSync(input, stringify([{ topicKey: 'found', title: '찾은 글감', category: 'ai', note: '한 줄 설명' }]));
+  runCommand(['add', input], store);
+  assert.match(runCommand(['refill'], store), /후보 1개\n새 후보를 추가하지 않습니다\.\nfound \[ai, medium\]\n찾은 글감\n한 줄 설명$/);
 });
 
 test('이미 있는 주제와 게시된 글은 다시 넣거나 승인하지 않는다', () => {
