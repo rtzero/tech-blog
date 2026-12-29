@@ -58,6 +58,11 @@ sources:
     publisher: Epic Games
     version: "Unreal Engine 4.27"
     checkedAt: 2026-12-29
+  - title: Multiplayer Programming Quick Start
+    url: https://dev.epicgames.com/documentation/en-us/unreal-engine/multiplayer-programming-quick-start?application_version=4.27
+    publisher: Epic Games
+    version: "Unreal Engine 4.27"
+    checkedAt: 2026-12-29
 ---
 
 ## 1. 개요
@@ -399,7 +404,7 @@ int main() {
 
 ## 6. Reliable을 아껴 쓰는 기준
 
-RPC는 [기본이 Unreliable](https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8#reliability)입니다. `Reliable`은 상대가 받았다고 확인할 때까지 다시 보내고, 그동안 뒤따르는 RPC의 실행도 미룹니다. 대역폭도 더 쓰므로 꼭 필요한 호출에만 붙입니다.
+RPC는 [기본이 Unreliable](https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8#reliability)입니다. `Reliable`은 상대가 받았다고 확인할 때까지 다시 보내고, 그동안 뒤따르는 Reliable RPC의 실행도 미룹니다. 대역폭도 더 쓰므로 꼭 필요한 호출에만 붙입니다.
 
 | RPC | 선택 | 이유 |
 | --- | --- | --- |
@@ -408,19 +413,19 @@ RPC는 [기본이 Unreliable](https://dev.epicgames.com/documentation/en-us/unre
 | `MulticastPlayTakeSound` | Unreliable | 한 번 놓쳐도 게임 상태가 틀어지지 않음 |
 | Tick마다 보내는 값 | Unreliable | 다음 값이 곧 도착함 |
 
-Reliable RPC를 버튼 입력에 그대로 연결하면 연타로 대기열이 넘칠 수 있습니다. 빠른 시작 문서는 [대기열이 넘치면 사용자의 연결이 강제로 끊긴다](https://dev.epicgames.com/documentation/en-us/unreal-engine/multiplayer-programming-quick-start-for-unreal-engine?application_version=5.8#6-shooting-the-projectile)고 설명합니다. 예제의 `ClientInterval`은 이 문제를 줄입니다. 클라이언트 코드는 조작될 수 있으므로 `ServerInterval`도 따로 둡니다. 서버 간격이 더 짧은 것은 요청의 도착 간격이 지연 변동으로 좁아질 수 있기 때문입니다. 두 값은 예시이므로 기능에 맞게 정합니다.
+Reliable RPC를 버튼 입력에 그대로 연결하면 연타로 대기열이 넘칠 수 있습니다. 빠른 시작 문서는 [대기열이 넘치면 사용자의 연결이 강제로 끊긴다](https://dev.epicgames.com/documentation/en-us/unreal-engine/multiplayer-programming-quick-start-for-unreal-engine?application_version=5.8#6-shooting-the-projectile)고 설명합니다. 예제의 `ClientInterval`은 이 문제를 줄입니다. 클라이언트 코드는 조작될 수 있으므로 `ServerInterval`도 따로 둡니다. 서버 간격이 더 짧은 것은 요청의 도착 간격이 지연 변동으로 좁아질 수 있기 때문입니다. `ServerInterval` 안에 다시 온 요청을 알림 없이 버리는 것은 과도한 호출에 응답까지 보내지 않으려는 의도적인 선택이며, 그 대신 재전송으로 몰려서 도착한 정상 요청도 버려질 수 있습니다. 두 값은 예시이므로 기능에 맞게 정합니다.
 
 [UFUNCTION 지정자 문서](https://dev.epicgames.com/documentation/en-us/unreal-engine/ufunctions-in-unreal-engine?application_version=5.8)는 `Reliable`과 `Unreliable`을 `Client`나 `Server`와 함께 쓴다고 적었지만, [실행 순서 문서](https://dev.epicgames.com/documentation/en-us/unreal-engine/replicated-object-execution-order-in-unreal-engine?application_version=5.8#multicast-versus-unicast-ordering)는 Reliable과 Unreliable 멀티캐스트를 모두 설명합니다. 이 글은 뒤의 문서를 따랐습니다.
 
 ## 7. 자주 하는 실수
 
-- **RPC와 속성이 함께 도착한다고 가정합니다.** 보통 [RPC가 먼저 실행되고 속성이 나중에 갱신됩니다](https://dev.epicgames.com/documentation/en-us/unreal-engine/replicated-object-execution-order-in-unreal-engine?application_version=5.8#order-between-rp-cs-and-actor-properties). Client RPC 안에서 방금 서버가 바꾼 `Coins`를 읽으면 이전 값일 수 있습니다. 필요한 값은 RPC 인자로 넘기거나 `OnRep_`에서 처리합니다.
+- **RPC와 속성이 함께 도착한다고 가정합니다.** 보통 [RPC가 먼저 실행되고 속성이 나중에 갱신됩니다](https://dev.epicgames.com/documentation/en-us/unreal-engine/replicated-object-execution-order-in-unreal-engine?application_version=5.8#order-between-rp-cs-and-actor-properties). Unreliable NetMulticast는 예외로, 보통 속성이 갱신된 뒤에 실행됩니다. Client RPC 안에서 방금 서버가 바꾼 `Coins`를 읽으면 이전 값일 수 있습니다. 필요한 값은 RPC 인자로 넘기거나 `OnRep_`에서 처리합니다.
 - **여러 액터의 RPC 순서를 믿습니다.** 순서는 [같은 액터의 Reliable RPC끼리](https://dev.epicgames.com/documentation/en-us/unreal-engine/replicated-object-execution-order-in-unreal-engine?application_version=5.8#order-inside-an-actor) 보장되고, 서로 다른 액터 사이에서는 보장되지 않습니다.
 - **지연이 없는 환경에서만 확인합니다.** 에디터의 [네트워크 에뮬레이션](https://dev.epicgames.com/documentation/en-us/unreal-engine/using-network-emulation-in-unreal-engine?application_version=5.8#recommendations-for-use)으로 지연과 손실을 넣을 수 있습니다. 문서는 왕복 핑 500, 패킷 손실 10% 이상 같은 가혹한 조건을 예로 듭니다.
 
 ### UE4와 다른 점
 
-[4.27 문서](https://dev.epicgames.com/documentation/en-us/unreal-engine/rpcs?application_version=4.27#validation)는 클라이언트에서 서버로 보내는 RPC에 `_Validate` 함수가 필요하다고 설명합니다. 5.8 문서는 `WithValidation`을 붙일 수 있는 선택 사항으로 설명합니다. 붙이지 않더라도 `_Implementation`에서 서버 판정은 해야 합니다.
+[4.27 문서](https://dev.epicgames.com/documentation/en-us/unreal-engine/rpcs?application_version=4.27#validation)는 클라이언트에서 서버로 보내는 RPC에 `_Validate` 함수가 필요하다고 설명합니다. 다만 [4.27 빠른 시작 예제](https://dev.epicgames.com/documentation/en-us/unreal-engine/multiplayer-programming-quick-start?application_version=4.27)는 `WithValidation` 없이 Server RPC를 선언하므로, 4.27에서 항상 필수라고 보기는 어렵습니다. 5.8 문서는 `WithValidation`을 붙일 수 있는 선택 사항으로 설명합니다. 붙이지 않더라도 `_Implementation`에서 서버 판정은 해야 합니다.
 
 ## 8. 체크리스트
 
