@@ -4,7 +4,7 @@ topics:
     title: "[Unreal] 서버 권한과 RPC 설계 (Server, Client, NetMulticast)"
     category: game
     priority: high
-    status: approved
+    status: drafted
     note: 5.8 문서 기준. 호출 위치별 실행 대상, WithValidation, Reliable을 아껴 쓰는 기준 정리
   - topicKey: mmorpg-area-of-interest-grid
     title: "[MMORPG] 공간 격자로 관심 영역 관리하기 (Area of Interest)"
