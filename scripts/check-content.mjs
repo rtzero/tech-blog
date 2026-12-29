@@ -4,8 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const TOPIC_STATUSES = ['proposed', 'approved', 'done', 'skipped'];
-const PRIORITIES = ['high', 'medium', 'low'];
 const REQUIRED_FIELDS = ['title', 'description', 'pubDate', 'category', 'tags', 'topicKey', 'version', 'sources'];
 const OPTIONAL_FIELDS = ['updatedDate', 'subcategory', 'sample'];
 const REQUIRED_SOURCE_FIELDS = ['title', 'url', 'publisher', 'checkedAt'];
@@ -152,33 +150,11 @@ function checkPosts(posts, categoryIds, errors) {
   }
 }
 
-function checkTopics(topics, categoryIds, posts, errors) {
-  if (!Array.isArray(topics)) {
-    errors.push('topics.yaml에는 topics 목록이 있어야 합니다.');
-    return;
-  }
-  const published = new Set(posts.map(({ data }) => data.topicKey));
-  for (const topic of topics) {
-    const fail = (message) => errors.push(`topics.yaml (${topic?.topicKey ?? '이름 없음'}): ${message}`);
-    if (!SLUG.test(topic?.topicKey ?? '')) fail('topicKey가 올바르지 않습니다.');
-    if (isEmpty(topic?.title)) fail('title이 없습니다.');
-    if (!categoryIds.includes(topic?.category)) fail(`없는 카테고리 ${topic?.category}입니다.`);
-    if (!PRIORITIES.includes(topic?.priority)) fail(`priority는 ${PRIORITIES.join(', ')} 중 하나여야 합니다.`);
-    if (!TOPIC_STATUSES.includes(topic?.status)) fail(`status는 ${TOPIC_STATUSES.join(', ')} 중 하나여야 합니다.`);
-    if (['proposed', 'approved'].includes(topic?.status) && published.has(topic.topicKey)) {
-      fail('이미 같은 topicKey의 글이 있습니다. status를 done으로 바꾸세요.');
-    }
-  }
-  for (const key of findDuplicates(topics.map((topic) => topic?.topicKey))) {
-    errors.push(`topics.yaml: topicKey "${key}"가 중복됩니다.`);
-  }
-}
-
 function fieldNames(fields) {
   return fields.map((field) => field.name).filter((name) => name !== 'body').sort();
 }
 
-function checkPagesConfig(root, topics, site, errors) {
+function checkPagesConfig(root, site, errors) {
   const config = readYaml(join(root, '.pages.yml'));
   if (config?.settings?.site?.url !== site.url) {
     errors.push(`.pages.yml: settings.site.url을 config/site.json과 같은 ${site.url}로 맞추세요.`);
@@ -195,11 +171,6 @@ function checkPagesConfig(root, topics, site, errors) {
   const expectedSource = [...SOURCE_FIELDS].sort().join(',');
   if (fieldNames(sourceFields).join(',') !== expectedSource) {
     errors.push(`.pages.yml: 참고 자료 항목은 ${expectedSource} 전부여야 합니다.`);
-  }
-  const topicFile = config.content?.find((item) => item.path === 'topics.yaml');
-  const topicNames = new Set(topicFile ? fieldNames(topicFile.fields[0]?.fields ?? []) : []);
-  for (const key of new Set((Array.isArray(topics) ? topics : []).flatMap((topic) => Object.keys(topic ?? {})))) {
-    if (!topicNames.has(key)) errors.push(`.pages.yml: topics.yaml의 ${key} 항목이 정의되어 있지 않습니다.`);
   }
   for (const path of ['config/site.json', 'config/categories.json']) {
     const entry = config.content?.find((item) => item.path === path);
@@ -233,9 +204,7 @@ export function checkContent(root) {
   const posts = readPosts(root, errors);
   checkPosts(posts, categoryIds, errors);
 
-  const { topics } = readYaml(join(root, 'topics.yaml')) ?? {};
-  checkTopics(topics, categoryIds, posts, errors);
-  checkPagesConfig(root, topics, site, errors);
+  checkPagesConfig(root, site, errors);
 
   return { errors, postCount: posts.length };
 }

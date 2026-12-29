@@ -61,7 +61,11 @@ test('처음 배포 뒤 Worker 하나만 고칠 수 있는 토큰을 시크릿�
   assert.equal(secret.input, 'secret-value');
   assert.ok(!secret.args.includes('secret-value'));
   assert.ok(logs.every((line) => !line.includes('secret-value')));
-  assert.ok(calls.some((call) => call.kind === 'gh' && call.args[2] === 'POST' && call.args[3].endsWith('/rulesets')));
+  const rulesets = calls
+    .filter((call) => call.kind === 'gh' && call.args[2] === 'POST' && call.args[3].endsWith('/rulesets'))
+    .map((call) => JSON.parse(call.input));
+  assert.deepEqual(rulesets.map((ruleset) => ruleset.name), ['protect-main', 'require-check-main']);
+  assert.deepEqual(rulesets[1].bypass_actors, []);
 });
 
 test('토큰을 만들 수 없으면 배포 전에 멈춘다', () => {
