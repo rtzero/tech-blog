@@ -7,49 +7,36 @@ const WORKER = 'tech-blog';
 const ENVIRONMENT = 'production';
 const BRANCH = 'main';
 const PERMISSION = 'Individual Workers Editor';
-const REPOSITORY_ADMIN_ROLE = 5;
 const GITHUB_ACTIONS_APP = 15368;
-const MAIN_ONLY = { ref_name: { include: [`refs/heads/${BRANCH}`], exclude: [] } };
 
-// 우회 목록은 규칙 집합 전체에 적용됩니다. check를 관리자도 건너뛰지 못하게 하려고 둘로 나눕니다.
-export const RULESETS = [
-  {
-    name: 'protect-main',
-    target: 'branch',
-    enforcement: 'active',
-    conditions: MAIN_ONLY,
-    bypass_actors: [{ actor_id: REPOSITORY_ADMIN_ROLE, actor_type: 'RepositoryRole', bypass_mode: 'pull_request' }],
-    rules: [{ type: 'update', parameters: { update_allows_fetch_and_merge: false } }],
-  },
-  {
-    name: 'require-check-main',
-    target: 'branch',
-    enforcement: 'active',
-    conditions: MAIN_ONLY,
-    bypass_actors: [],
-    rules: [
-      { type: 'deletion' },
-      { type: 'non_fast_forward' },
-      {
-        type: 'pull_request',
-        parameters: {
-          required_approving_review_count: 0,
-          dismiss_stale_reviews_on_push: false,
-          require_code_owner_review: false,
-          require_last_push_approval: false,
-          required_review_thread_resolution: false,
-        },
+export const RULESET = {
+  name: 'protect-main',
+  target: 'branch',
+  enforcement: 'active',
+  conditions: { ref_name: { include: [`refs/heads/${BRANCH}`], exclude: [] } },
+  bypass_actors: [],
+  rules: [
+    { type: 'deletion' },
+    { type: 'non_fast_forward' },
+    {
+      type: 'pull_request',
+      parameters: {
+        required_approving_review_count: 0,
+        dismiss_stale_reviews_on_push: false,
+        require_code_owner_review: false,
+        require_last_push_approval: false,
+        required_review_thread_resolution: false,
       },
-      {
-        type: 'required_status_checks',
-        parameters: {
-          strict_required_status_checks_policy: false,
-          required_status_checks: [{ context: 'check', integration_id: GITHUB_ACTIONS_APP }],
-        },
+    },
+    {
+      type: 'required_status_checks',
+      parameters: {
+        strict_required_status_checks_policy: true,
+        required_status_checks: [{ context: 'check', integration_id: GITHUB_ACTIONS_APP }],
       },
-    ],
-  },
-];
+    },
+  ],
+};
 
 export function createRunner(root) {
   const env = { ...process.env, CF_SEND_TELEMETRY: 'false' };
@@ -186,10 +173,12 @@ export function setupDeploy({ site, runner, log = console.log }) {
     throw new Error(`시크릿을 저장하지 못했습니다. Cloudflare에서 토큰 ${token.id}을 지우세요.\n${error.message}`);
   }
 
-  log('3/3 main은 check를 통과한 PR을 관리자가 병합할 때만 바뀌게 합니다.');
+  log('3/3 main은 check를 통과한 PR을 병합할 때만 바뀌게 합니다.');
   const rulesets = JSON.parse(api('GET', '/rulesets'));
-  for (const ruleset of RULESETS) {
-    if (!rulesets.some(({ name }) => name === ruleset.name)) api('POST', '/rulesets', ruleset);
+  if (rulesets.some(({ name }) => name === RULESET.name)) {
+    log(`${RULESET.name} 규칙이 이미 있어 그대로 둡니다.`);
+  } else {
+    api('POST', '/rulesets', RULESET);
   }
   runner.gh(['variable', 'set', 'DEPLOY_ENABLED', '--body', 'true', '--repo', repo]);
   log('배포 설정을 마쳤습니다.');

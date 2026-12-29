@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findZone, setupDeploy } from './setup-deploy.mjs';
+import { findZone, RULESET, setupDeploy } from './setup-deploy.mjs';
 
 const site = { url: 'https://dev.example.net', github: 'https://github.com/owner/tech-blog' };
 
-function fakeRunner({ canCreateTokens = true, secrets = [] } = {}) {
+function fakeRunner({ canCreateTokens = true, secrets = [], rulesets = [] } = {}) {
   const calls = [];
   const runner = {
     useAccount: (id) => calls.push({ kind: 'account', id }),
@@ -31,7 +31,7 @@ function fakeRunner({ canCreateTokens = true, secrets = [] } = {}) {
       if (method !== 'GET') return '{}';
       if (path === 'repos/owner/tech-blog') return JSON.stringify({ default_branch: 'main' });
       if (path.endsWith('deployment-branch-policies')) return JSON.stringify({ branch_policies: [] });
-      if (path.endsWith('/rulesets')) return '[]';
+      if (path.endsWith('/rulesets')) return JSON.stringify(rulesets);
       throw new Error(`unexpected gh ${path}`);
     },
   };
@@ -64,8 +64,23 @@ test('처음 배포 뒤 Worker 하나만 고칠 수 있는 토큰을 시크릿�
   const rulesets = calls
     .filter((call) => call.kind === 'gh' && call.args[2] === 'POST' && call.args[3].endsWith('/rulesets'))
     .map((call) => JSON.parse(call.input));
-  assert.deepEqual(rulesets.map((ruleset) => ruleset.name), ['protect-main', 'require-check-main']);
-  assert.deepEqual(rulesets[1].bypass_actors, []);
+  assert.deepEqual(rulesets, [RULESET]);
+});
+
+test('main은 우회 없이 check를 통과한 PR로만 바뀌게 한다', () => {
+  const rules = Object.fromEntries(RULESET.rules.map((rule) => [rule.type, rule.parameters]));
+  assert.deepEqual(Object.keys(rules), ['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks']);
+  assert.deepEqual(RULESET.bypass_actors, []);
+  assert.equal(rules.pull_request.required_approving_review_count, 0);
+  assert.equal(rules.required_status_checks.strict_required_status_checks_policy, true);
+  assert.equal(rules.required_status_checks.required_status_checks[0].context, 'check');
+});
+
+test('이미 있는 protect-main 규칙은 바꾸지 않는다', () => {
+  const { runner, calls } = fakeRunner({ rulesets: [{ id: 1, name: 'protect-main' }] });
+  setupDeploy({ site, runner, log() {} });
+  const changed = calls.filter((call) => call.kind === 'gh' && call.args[2] !== 'GET' && call.args[3]?.includes('/rulesets'));
+  assert.deepEqual(changed, []);
 });
 
 test('토큰을 만들 수 없으면 배포 전에 멈춘다', () => {
