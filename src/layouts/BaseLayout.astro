@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import Sidebar from '../components/Sidebar.astro';
+import { site } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  activeCategory?: string;
+  activeSubcategory?: string;
+}
+
+const {
+  title,
+  description = site.description,
+  type = 'website',
+  noindex = false,
+  activeCategory,
+  activeSubcategory,
+} = Astro.props;
+
+const pageTitle = title ? `${title} | ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, site.url);
+const { google, naver, bing } = site.verification ?? {};
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="ko_KR" />
+    {google && <meta name="google-site-verification" content={google} />}
+    {naver && <meta name="naver-site-verification" content={naver} />}
+    {bing && <meta name="msvalidate.01" content={bing} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+    <div class="shell">
+      <Sidebar activeCategory={activeCategory} activeSubcategory={activeSubcategory} />
+      <div class="content">
+        <main id="main">
+          <slot />
+        </main>
+        <footer class="footer">© {new Date().getFullYear()} {site.author}</footer>
+      </div>
+    </div>
+  </body>
+</html>

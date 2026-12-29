@@ -1,0 +1,93 @@
+---
+import { site, categoryUrl } from '../lib/site';
+import { buildCategoryTree, getPosts } from '../lib/posts';
+
+interface Props {
+  activeCategory?: string;
+  activeSubcategory?: string;
+}
+
+const { activeCategory, activeSubcategory } = Astro.props;
+const posts = await getPosts();
+const tree = buildCategoryTree(posts);
+const path = Astro.url.pathname;
+---
+
+<aside class="sidebar">
+  <div class="brand-row">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">&gt;_</span>
+      <span>{site.name}</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar-menu">
+      메뉴
+    </button>
+  </div>
+
+  <div class="sidebar-menu" id="sidebar-menu">
+    <form class="search" action="/search/" method="get" role="search">
+      <label class="sr-only" for="sidebar-search">글 검색</label>
+      <input id="sidebar-search" name="q" type="search" placeholder="글 검색" autocomplete="off" />
+      <button type="submit" aria-label="검색">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+      </button>
+    </form>
+
+    <nav aria-label="카테고리">
+      <p class="nav-label">카테고리</p>
+      <ul class="tree">
+        <li>
+          <a href="/" aria-current={path === '/' ? 'page' : undefined}>
+            <span>전체 글</span><span class="count">{posts.length}</span>
+          </a>
+        </li>
+        {
+          tree.map((category) => (
+            <li>
+              <a
+                href={categoryUrl(category.id)}
+                aria-current={activeCategory === category.id && !activeSubcategory ? 'page' : undefined}
+              >
+                <span>{category.name}</span>
+                <span class="count">{category.count}</span>
+              </a>
+              {category.subcategories.length > 0 && (
+                <ul class="subtree">
+                  {category.subcategories.map(([sub, count]) => (
+                    <li>
+                      <a
+                        href={categoryUrl(category.id, sub)}
+                        aria-current={activeCategory === category.id && activeSubcategory === sub ? 'page' : undefined}
+                      >
+                        <span>{sub}</span>
+                        <span class="count">{count}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <nav class="misc" aria-label="기타 메뉴">
+      <a href="/tags/">태그</a>
+      <a href="/rss.xml">RSS</a>
+      {site.github && <a href={site.github}>GitHub</a>}
+    </nav>
+  </div>
+</aside>
+
+<script>
+  const sidebar = document.querySelector('.sidebar');
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  sidebar?.classList.add('is-collapsible');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? '닫기' : '메뉴';
+    sidebar?.classList.toggle('is-open', open);
+  });
+</script>

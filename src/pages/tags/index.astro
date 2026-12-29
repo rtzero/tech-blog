@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { countBy, getPosts, hasPublished } from '../../lib/posts';
+import { tagUrl } from '../../lib/site';
+
+const posts = await getPosts();
+const tags = countBy(posts.flatMap((post) => post.data.tags));
+---
+
+<BaseLayout title="태그" noindex={!hasPublished(posts)}>
+  <header class="page-head">
+    <h1>태그</h1>
+    <p>관심 있는 기술을 태그로 찾아볼 수 있습니다.</p>
+  </header>
+  <ul class="tag-cloud">
+    {tags.map(([tag, count]) => <li><a href={tagUrl(tag)}>#{tag} {count}</a></li>)}
+  </ul>
+</BaseLayout>

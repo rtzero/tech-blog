@@ -1,0 +1,29 @@
+{
+  "name": "tech-blog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run check:content && astro build && npm run check:links",
+    "preview": "astro preview",
+    "check:content": "node scripts/check-content.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "setup:deploy": "node scripts/setup-deploy.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.4",
+    "sanitize-html": "^2.19.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/sanitize-html": "^2.16.2",
+    "cf": "1.4.0"
+  }
+}

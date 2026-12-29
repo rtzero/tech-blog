@@ -1,0 +1,35 @@
+name: Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      CF_SEND_TELEMETRY: "false"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Limit draft PR changes
+        if: startsWith(github.event.pull_request.title, '[초안]')
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/check-draft-scope.mjs "origin/${BASE_REF}" HEAD
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cf deploy ./dist --dry-run

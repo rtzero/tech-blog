@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { buildCategoryTree, getPosts } from '../lib/posts';
+import { categoryUrl, site } from '../lib/site';
+
+const posts = await getPosts();
+const tree = buildCategoryTree(posts);
+---
+
+<BaseLayout>
+  <header class="page-head">
+    <h1>전체 글</h1>
+    <p>{site.description}</p>
+  </header>
+  <PostList posts={posts} />
+
+  <section class="topics">
+    <h2>주제별로 보기</h2>
+    <ul class="category-grid">
+      {
+        tree.map((category) => (
+          <li>
+            <a href={categoryUrl(category.id)}>
+              <strong>{category.name}</strong>
+              <span>{category.description}</span>
+              <em>글 {category.count}개</em>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

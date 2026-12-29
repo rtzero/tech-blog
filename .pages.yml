@@ -1,0 +1,223 @@
+# rtzero 개발노트 (rtzero/tech-blog) 편집 화면 설정
+settings:
+  content:
+    merge: true
+  config: false
+  site:
+    url: https://devnote.rtzero.net
+
+media:
+  input: public/uploads
+  output: /uploads
+  extensions: [png, jpg, jpeg, gif, webp, avif]
+  rename: safe
+  maxsize: 2MB
+
+content:
+  - name: posts
+    label: 글
+    type: collection
+    icon: News01
+    path: src/content/blog
+    site:
+      path: "/blog/{basename}/"
+      menu: false
+    subfolders: false
+    filename: "{topicKey}.md"
+    operations:
+      rename: false
+    view:
+      primary: title
+      fields: [title, category, pubDate, topicKey, sample]
+      sort: [pubDate, title, category]
+      search: [title, description, tags, topicKey]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+        description: "[기술명] 주제 (세부 항목)"
+      - name: description
+        label: 요약
+        type: text
+        required: true
+      - name: pubDate
+        label: 게시일
+        type: date
+        required: true
+      - name: updatedDate
+        label: 수정일
+        type: date
+        default: ""
+      - name: category
+        label: 카테고리
+        type: reference
+        required: true
+        options:
+          collection: categories
+          value: "{id}"
+          label: "{fields.name}"
+      - name: subcategory
+        label: 세부 분류
+        type: string
+        pattern:
+          regex: "^([a-z0-9]+(-[a-z0-9]+)*)?$"
+          message: 영문 소문자, 숫자, 하이픈만 사용합니다.
+      - name: tags
+        label: 태그
+        type: string
+        required: true
+        list:
+          min: 1
+        pattern:
+          regex: "^[0-9A-Za-z가-힣_+][0-9A-Za-z가-힣_+.-]*$"
+          message: 문자, 숫자, + . _ - 만 띄어쓰기 없이 씁니다.
+      - name: topicKey
+        label: 주제 키
+        type: string
+        required: true
+        description: 파일 이름과 같아야 합니다. 예 sqlite-upsert
+        pattern:
+          regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
+          message: 영문 소문자, 숫자, 하이픈만 사용합니다.
+      - name: version
+        label: 기준 버전
+        type: string
+        required: true
+      - name: sources
+        label: 참고 자료
+        type: object
+        required: true
+        list:
+          min: 1
+          collapsible:
+            summary: "{title}"
+        fields:
+          - name: title
+            label: 자료 이름
+            type: string
+            required: true
+          - name: url
+            label: 주소
+            type: string
+            required: true
+            pattern:
+              regex: "^https?://\\S+$"
+              message: http 또는 https 주소를 입력합니다.
+      - name: sample
+        label: 샘플 글
+        type: boolean
+        default: false
+        description: 켜면 샘플 표시가 붙고 검색 엔진과 RSS에서 빠집니다.
+      - name: body
+        label: 본문
+        type: rich-text
+        required: true
+
+  - name: topics
+    label: 주제 후보
+    type: file
+    path: topics.yaml
+    operations:
+      delete: false
+    fields:
+      - name: topics
+        label: 주제
+        description: 에이전트는 상태가 승인인 주제만 글로 작성합니다.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{status} · {title}"
+        fields:
+          - name: topicKey
+            label: 주제 키
+            type: string
+            required: true
+            pattern:
+              regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
+              message: 영문 소문자, 숫자, 하이픈만 사용합니다.
+          - name: title
+            label: 제목
+            type: string
+            required: true
+          - name: category
+            label: 카테고리
+            type: reference
+            required: true
+            options:
+              collection: categories
+              value: "{id}"
+              label: "{fields.name}"
+          - name: priority
+            label: 우선순위
+            type: select
+            required: true
+            default: medium
+            options:
+              values:
+                - { value: high, label: 높음 }
+                - { value: medium, label: 보통 }
+                - { value: low, label: 낮음 }
+          - name: status
+            label: 상태
+            type: select
+            required: true
+            default: approved
+            options:
+              values:
+                - { value: proposed, label: 제안 }
+                - { value: approved, label: 승인 }
+                - { value: done, label: 완료 }
+                - { value: skipped, label: 제외 }
+          - name: note
+            label: 메모
+            type: text
+
+  - name: site
+    label: 사이트 설정
+    type: file
+    path: config/site.json
+    operations:
+      delete: false
+    fields:
+      - { name: name, label: 블로그 이름, type: string, required: true }
+      - name: url
+        label: 사이트 주소
+        type: string
+        required: true
+        pattern:
+          regex: "^https?://[^/]+$"
+          message: 끝에 / 없이 https://devnote.rtzero.net 형식으로 입력합니다.
+      - { name: description, label: 설명, type: text, required: true }
+      - { name: author, label: 작성자, type: string, required: true }
+      - { name: github, label: GitHub 주소, type: string }
+      - name: verification
+        label: 검색 도구 인증 값
+        type: object
+        fields:
+          - { name: google, label: Google, type: string }
+          - { name: naver, label: Naver, type: string }
+          - { name: bing, label: Bing, type: string }
+
+  - name: categories
+    label: 카테고리
+    type: file
+    path: config/categories.json
+    list: true
+    operations:
+      delete: false
+    fields:
+      - name: id
+        label: ID
+        type: string
+        required: true
+        description: 주소에 쓰입니다. 이미 글이 있는 ID는 바꾸지 마세요.
+        pattern:
+          regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
+          message: 영문 소문자, 숫자, 하이픈만 사용합니다.
+      - { name: name, label: 이름, type: string, required: true }
+      - { name: description, label: 설명, type: text }

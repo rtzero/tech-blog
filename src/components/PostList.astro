@@ -1,0 +1,37 @@
+---
+import type { Post } from '../lib/posts';
+import { formatDate, getCategory, postUrl } from '../lib/site';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+{
+  posts.length === 0 ? (
+    <p class="empty">아직 글이 없습니다.</p>
+  ) : (
+    <ul class="post-list">
+      {posts.map((post) => (
+        <li>
+          <a class="post-card" href={postUrl(post.id)}>
+            <div class="meta">
+              <span class="badge">{getCategory(post.data.category).name}</span>
+              {post.data.sample && <span class="badge sample">샘플</span>}
+              <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+            </div>
+            <h2>{post.data.title}</h2>
+            <p>{post.data.description}</p>
+            <ul class="tag-chips">
+              {post.data.tags.map((tag) => (
+                <li>#{tag}</li>
+              ))}
+            </ul>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

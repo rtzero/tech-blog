@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { buildCategoryTree, getPosts, hasPublished } from '../../lib/posts';
+import { categoryUrl } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return buildCategoryTree(posts).flatMap((category) => {
+    const entries = posts.filter((post) => post.data.category === category.id);
+    return [
+      { params: { path: category.id }, props: { category, subcategory: undefined, posts: entries } },
+      ...category.subcategories.map(([subcategory]) => ({
+        params: { path: `${category.id}/${subcategory}` },
+        props: {
+          category,
+          subcategory,
+          posts: entries.filter((post) => post.data.subcategory === subcategory),
+        },
+      })),
+    ];
+  });
+}
+
+const { category, subcategory, posts } = Astro.props;
+const title = subcategory ? `${category.name} / ${subcategory}` : category.name;
+---
+
+<BaseLayout
+  title={title}
+  noindex={!hasPublished(posts)}
+  description={category.description || undefined}
+  activeCategory={category.id}
+  activeSubcategory={subcategory}
+>
+  <header class="page-head">
+    <h1>{title}</h1>
+    {category.description && <p>{category.description}</p>}
+    {
+      category.subcategories.length > 0 && (
+        <ul class="tag-cloud">
+          <li>
+            <a href={categoryUrl(category.id)} aria-current={!subcategory ? 'page' : undefined}>
+              전체 {category.count}
+            </a>
+          </li>
+          {category.subcategories.map(([sub, count]) => (
+            <li>
+              <a href={categoryUrl(category.id, sub)} aria-current={subcategory === sub ? 'page' : undefined}>
+                {sub} {count}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </header>
+  <PostList posts={posts} />
+</BaseLayout>

@@ -1,0 +1,61 @@
+topics:
+  - topicKey: postgresql-explain-analyze
+    title: "[PostgreSQL] 실행 계획 읽는 법 (EXPLAIN ANALYZE)"
+    category: db
+    priority: high
+    status: proposed
+    note: 느린 쿼리에서 Seq Scan과 Index Scan을 구분하는 방법
+  - topicKey: mysql-index-principles
+    title: "[MySQL] 복합 인덱스 설계 원칙 (열 순서와 커버링 인덱스)"
+    category: db
+    priority: medium
+    status: proposed
+    note: InnoDB 기준으로 열 순서에 따른 차이 비교
+  - topicKey: http-status-codes-rest
+    title: "[HTTP] REST API 상태 코드 선택 기준 (4xx와 5xx)"
+    category: backend
+    priority: high
+    status: proposed
+    note: 헷갈리기 쉬운 400, 401, 403, 409, 422 비교
+  - topicKey: python-venv-dependency
+    title: "[Python] 가상 환경과 의존성 고정 (venv와 requirements.txt)"
+    category: backend
+    priority: medium
+    status: proposed
+    note: 표준 라이브러리만으로 재현 가능한 환경 만들기
+  - topicKey: systemd-service-basics
+    title: "[Linux] 서비스를 상시 실행하는 systemd 유닛 작성"
+    category: linux
+    priority: high
+    status: proposed
+    note: .service 파일 작성과 재시작 정책, journalctl 로그 확인
+  - topicKey: linux-disk-usage
+    title: "[Linux] 디스크가 찼을 때 원인 찾기 (df와 du)"
+    category: linux
+    priority: medium
+    status: proposed
+    note: inode 부족과 삭제됐지만 열려 있는 파일 확인
+  - topicKey: docker-multistage-build
+    title: "[Docker] 이미지 크기를 줄이는 멀티 스테이지 빌드"
+    category: infra
+    priority: high
+    status: proposed
+    note: 빌드 전후 이미지 크기 비교
+  - topicKey: cloudflare-dns-proxy-status
+    title: "[Cloudflare] DNS 레코드의 Proxied와 DNS only 차이"
+    category: infra
+    priority: medium
+    status: proposed
+    note: 외부 서비스 연결 시 선택 기준
+  - topicKey: git-revert-vs-reset
+    title: "[Git] 잘못 올린 커밋 되돌리기 (revert vs reset)"
+    category: infra
+    priority: low
+    status: proposed
+    note: 공유 브랜치와 개인 브랜치에서 각각 쓸 방법
+  - topicKey: agent-instructions-file
+    title: "[AI] 코딩 에이전트용 저장소 지침 파일 작성법 (AGENTS.md)"
+    category: ai
+    priority: medium
+    status: proposed
+    note: 빌드 명령, 규칙, 금지 사항을 짧게 정리하는 형식
