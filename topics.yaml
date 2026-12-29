@@ -1,2 +1,86 @@
 # 글감 목록 원본입니다. 바꾸는 방법은 main 브랜치 AGENTS.md의 '글감 목록'을 봅니다.
-topics: []
+topics:
+  - priority: high
+    topicKey: unreal-server-authority-rpc
+    title: "[Unreal] 서버 권한과 RPC 설계 (Server, Client, NetMulticast)"
+    category: game
+    status: approved
+    note: 5.8 문서 기준. 호출 위치별 실행 대상, WithValidation, Reliable을 아껴 쓰는 기준 정리
+  - priority: high
+    topicKey: mmorpg-area-of-interest-grid
+    title: "[MMORPG] 공간 격자로 관심 영역 관리하기 (Area of Interest)"
+    category: game
+    status: approved
+    note: 표준 C++로 실행. 전체 비교와 격자 방식의 거리 검사 횟수를 재고, Unreal의 NetCullDistanceSquared와 연결해 설명
+  - priority: high
+    topicKey: server-tick-lag-compensation
+    title: "[게임 서버] 고정 틱과 지연 보상 (서버 되감기)"
+    category: game
+    status: approved
+    note: 표준 C++로 실행. 고정 시간 간격 루프와 위치 기록 보간, 되감기 한도를 정하는 기준
+  - priority: medium
+    topicKey: unreal-replication-graph-iris
+    title: "[Unreal] 대규모 접속용 복제 방식 비교 (Replication Graph와 Iris)"
+    category: game
+    status: approved
+    note: Iris는 5.8 릴리스 노트에서 production-ready, 5.8 기능 문서에서는 Experimental로 표시되므로 두 표기를 모두 밝힘
+  - priority: medium
+    topicKey: unreal-gas-basics
+    title: "[Unreal] Gameplay Ability System 기본 구조 (Ability, Attribute, Effect)"
+    category: game
+    status: approved
+    note: 5.8 문서 기준. 스킬 하나를 예로 각 구성 요소의 역할을 설명
+  - priority: medium
+    topicKey: unreal-world-partition-streaming
+    title: "[Unreal] World Partition으로 큰 맵을 나눠 불러오기 (런타임 그리드)"
+    category: game
+    status: approved
+    note: 5.8 문서 기준. 셀 크기와 로딩 범위, 전용 서버에서의 스트리밍 설정 정리
+  - priority: high
+    topicKey: npc-behavior-tree-cpp
+    title: "[게임 AI] NPC 행동 트리 직접 구현하기 (Selector와 Sequence)"
+    category: ai
+    status: approved
+    note: 표준 C++로 실행. 추적과 공격 예제를 만들고 Unreal의 Behavior Tree, StateTree와 비교
+  - priority: high
+    topicKey: agent-cpp-verification-loop
+    title: "[AI] 코딩 에이전트에게 C++ 작업을 맡기는 방법 (빌드와 테스트 검증 루프)"
+    category: ai
+    status: approved
+    note: CMake와 CTest로 실행하는 작은 C++ 예제. 컴파일 오류와 테스트 결과를 완료 조건으로 주고 변경을 검토하는 순서
+  - priority: medium
+    topicKey: agent-instructions-file
+    title: "[AI] 코딩 에이전트용 저장소 지침 파일 작성법 (AGENTS.md)"
+    category: ai
+    status: approved
+    note: 빌드 명령, 규칙, 금지 사항을 짧게 정리하는 형식. C++ 게임 프로젝트용 예시 포함
+  - priority: medium
+    topicKey: mcp-game-data-server
+    title: "[MCP] 게임 데이터를 조회하는 MCP 서버 만들기 (Python SDK)"
+    category: ai
+    status: approved
+    note: 가상의 아이템 표를 읽기 전용 도구로 제공하고 클라이언트로 호출 결과 확인. API 키 없이 실행
+  - priority: medium
+    topicKey: matchmaking-session-allocation
+    title: "[게임 서버] 매치메이킹과 세션 배정 흐름 (대기열과 입장 토큰)"
+    category: backend
+    status: approved
+    note: 작은 예제로 대기열, 서버 배정, 만료되는 입장 토큰을 구현. Agones의 GameServerAllocation 문서 참고
+  - priority: high
+    topicKey: item-trade-transaction
+    title: "[PostgreSQL] 아이템과 재화 거래를 안전하게 처리하는 트랜잭션 (행 잠금과 멱등 키)"
+    category: db
+    status: approved
+    note: 동시 거래와 중복 요청을 재현. 잠금 순서, CHECK 제약 조건, 요청 키의 UNIQUE 제약 조건 확인
+  - priority: medium
+    topicKey: docker-multistage-build
+    title: "[Docker] 게임 서버 이미지 크기를 줄이는 멀티 스테이지 빌드"
+    category: infra
+    status: approved
+    note: 표준 C++ 서버 예제로 빌드 전후 이미지 크기 비교. Unreal 공식 컨테이너는 5.8 문서에서 Beta임을 표시
+  - priority: medium
+    topicKey: linux-disk-usage
+    title: "[Linux] 디스크가 찼을 때 원인 찾기 (df와 du)"
+    category: linux
+    status: approved
+    note: inode 부족과 삭제됐지만 열려 있는 파일 확인
