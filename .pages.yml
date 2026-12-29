@@ -107,6 +107,19 @@ content:
             pattern:
               regex: "^https?://\\S+$"
               message: http 또는 https 주소를 입력합니다.
+          - name: publisher
+            label: 발행처
+            type: string
+            required: true
+            description: 예 Epic Games, SQLite
+          - name: version
+            label: 문서 버전
+            type: string
+            description: 문서에 버전이 있을 때만 적습니다. 예 Unreal Engine 5.8
+          - name: checkedAt
+            label: 확인한 날짜
+            type: date
+            required: true
       - name: sample
         label: 샘플 글
         type: boolean
@@ -116,66 +129,6 @@ content:
         label: 본문
         type: rich-text
         required: true
-
-  - name: topics
-    label: 주제 후보
-    type: file
-    path: topics.yaml
-    operations:
-      delete: false
-    fields:
-      - name: topics
-        label: 주제
-        description: 에이전트는 상태가 승인인 주제만 글로 작성합니다.
-        type: object
-        list:
-          collapsible:
-            collapsed: true
-            summary: "{status} · {title}"
-        fields:
-          - name: topicKey
-            label: 주제 키
-            type: string
-            required: true
-            pattern:
-              regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
-              message: 영문 소문자, 숫자, 하이픈만 사용합니다.
-          - name: title
-            label: 제목
-            type: string
-            required: true
-          - name: category
-            label: 카테고리
-            type: reference
-            required: true
-            options:
-              collection: categories
-              value: "{id}"
-              label: "{fields.name}"
-          - name: priority
-            label: 우선순위
-            type: select
-            required: true
-            default: medium
-            options:
-              values:
-                - { value: high, label: 높음 }
-                - { value: medium, label: 보통 }
-                - { value: low, label: 낮음 }
-          - name: status
-            label: 상태
-            type: select
-            required: true
-            default: approved
-            options:
-              values:
-                - { value: proposed, label: 제안 }
-                - { value: approved, label: 승인 }
-                - { value: done, label: 완료 }
-                - { value: skipped, label: 제외 }
-          - name: note
-            label: 메모
-            type: text
 
   - name: site
     label: 사이트 설정

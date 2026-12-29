@@ -19,6 +19,8 @@ rtzero 개발노트의 모든 글은 이 규칙을 따릅니다. 독자는 실�
 
 예를 들어 게시된 글이 없으면 첫 글은 Game이나 AI입니다. 최근 9편 중 5편이 Game이나 AI면 다른 카테고리도 고를 수 있고, 4편이면 고를 수 없습니다.
 
+사용자가 다음 글로 지정한 주제(`priority: next`)는 이 비율보다 먼저 고릅니다. `npm run topics -- pick`이 이 규칙대로 계산합니다.
+
 ## 제목
 
 `[기술명] 주제 (세부 항목)` 형식을 씁니다. 세부 항목은 필요할 때만 붙입니다.
@@ -67,14 +69,42 @@ rtzero 개발노트의 모든 글은 이 규칙을 따릅니다. 독자는 실�
 | `tags` | 예 | 3~6개. 한글과 영문 기술명을 섞습니다. `#`은 붙이지 않고 띄어쓰기는 하이픈으로 바꿉니다 |
 | `topicKey` | 예 | 고유한 영문 소문자 하이픈 키. 예: `sqlite-upsert` |
 | `version` | 예 | 기준 버전. 따옴표로 감쌉니다 |
-| `sources` | 예 | `title`과 `url`의 목록. 공식 문서를 우선합니다 |
+| `sources` | 예 | 참고한 문서 목록. 항목은 아래 '출처와 링크'를 따릅니다 |
 | `sample` | 아니요 | 샘플 글에만 `true`. 일반 글에는 넣지 않습니다 |
 
 태그는 한글, 영문, 숫자와 `+ . _ -`만 씁니다. 이미 쓰인 태그와 `subcategory`가 있으면 같은 표기를 재사용합니다.
 
-## 출처
+## 출처와 링크
 
-- 공식 문서, 릴리스 노트, 표준 문서를 1개 이상 연결합니다.
+모든 글에는 독자가 눌러 볼 수 있는 1차 자료 링크를 넣습니다. 공식 문서, 릴리스 노트, 표준, 논문, 공식 저장소를 우선합니다. Unreal 글은 Epic 공식 문서를 먼저 찾고 하나 이상 넣습니다.
+
+`sources`에 적은 문서는 글 끝의 '참고 자료'에 자동으로 표시됩니다.
+
+```yaml
+sources:
+  - title: Remote Procedure Calls in Unreal Engine
+    url: https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8
+    publisher: Epic Games
+    version: "Unreal Engine 5.8"
+    checkedAt: 2026-12-29
+```
+
+| 항목 | 필수 | 규칙 |
+| --- | --- | --- |
+| `title` | 예 | 문서에 적힌 제목 |
+| `url` | 예 | 버전을 고를 수 있는 문서는 확인한 버전의 주소. Epic 문서는 `?application_version=5.8`을 붙입니다 |
+| `publisher` | 예 | 문서를 낸 곳. 예: `Epic Games` |
+| `version` | 아니요 | 문서에 버전이 있을 때만. 따옴표로 감쌉니다 |
+| `checkedAt` | 예 | 문서를 직접 열어 확인한 날짜. `YYYY-MM-DD`, 한국 시간 기준 |
+
+본문에서는 문서가 뒷받침하는 설명 바로 옆에 같은 주소를 링크합니다. 링크 글자는 `여기`나 주소 대신 내용을 알 수 있는 말로 씁니다.
+
+예: `Server RPC에는 [WithValidation으로 검증 함수](https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8)를 붙일 수 있습니다.`
+
+- `sources`의 문서는 모두 본문에서 한 번 이상 링크하고, 본문의 외부 링크는 모두 `sources`에 넣습니다. 같은 문서의 특정 절은 주소 뒤에 `#절-이름`을 붙여 링크해도 됩니다. `npm run build`가 이 규칙을 검사합니다.
+- 실제로 열어 내용을 확인한 문서만 링크합니다. 주소를 추측해 만들지 않습니다. 페이지가 열려도 제목과 버전, 내용이 맞는지 봅니다.
+- 자동 접속이 막혀 열지 못한 문서는 글에 넣지 않고 PR 본문에 따로 적습니다.
+- 문서의 문장을 길게 옮기지 않고 요약한 뒤 링크합니다.
 - 수치와 버전은 출처에서 확인한 값만 씁니다.
 
 ## 금지 사항

@@ -25,7 +25,7 @@ npx cf deploy ./dist --dry-run
 | --- | --- |
 | 블로그 이름, 사이트 주소, 설명, 검색 도구 인증 값 | `config/site.json` |
 | 카테고리 | `config/categories.json` |
-| 글감 후보 | `topics.yaml` |
+| 글감 후보 | [`topics` 브랜치의 `topics.yaml`](https://github.com/rtzero/tech-blog/blob/topics/topics.yaml) |
 | 글쓰기 규칙 | `WRITING.md` |
 | Cloudflare Worker 이름 | `cloudflare.config.ts`, `scripts/setup-deploy.mjs` |
 
@@ -33,9 +33,9 @@ npx cf deploy ./dist --dry-run
 
 ## 글 올리기
 
-1. `topics.yaml`에서 마음에 드는 주제의 `status`를 `proposed`에서 `approved`로 바꿉니다.
+1. 에이전트에게 글감 추가, 승인, 순서 변경을 요청합니다. `topics` 브랜치에 PR 없이 바로 반영됩니다.
 2. 매주 월요일 오전 9시(한국 시간)에 에이전트가 `AGENTS.md`와 `WRITING.md`에 따라 `[초안]` PR을 엽니다.
-3. 검토한 뒤 `main`에 병합하면 배포됩니다.
+3. 검토한 뒤 에이전트에게 그 PR을 병합하라고 하거나 GitHub에서 직접 병합하면 배포됩니다.
 
 `src/content/blog/sqlite-upsert.md`는 형식을 보여 주는 샘플입니다. 사이트에는 표시되지만 검색 엔진과 RSS에서는 빠집니다. 실제 글이 생기면 지우거나 `sample` 값을 없애 정식으로 게시합니다.
 
@@ -60,6 +60,6 @@ npm.cmd run setup:deploy
 npx.cmd cf auth logout
 ```
 
-`setup:deploy`는 `tech-blog` Worker를 만들고 `devnote.rtzero.net`을 연결합니다. 이 Worker만 고칠 수 있는 토큰을 GitHub `production` 환경 시크릿에 저장하고, `main`은 관리자가 PR을 병합할 때만 바뀌게 제한합니다.
+`setup:deploy`는 `tech-blog` Worker를 만들고 `devnote.rtzero.net`을 연결합니다. 이 Worker만 고칠 수 있는 토큰을 GitHub `production` 환경 시크릿에 저장하고, `main`은 `check`를 통과한 PR을 관리자 계정으로 병합할 때만 바뀌게 제한합니다.
 
 이후 배포는 GitHub Actions가 맡습니다. 설정 마지막에 켜는 `DEPLOY_ENABLED` 저장소 변수가 `true`일 때만 배포합니다.

@@ -13,6 +13,7 @@
     "check:content": "node scripts/check-content.mjs",
     "check:links": "node scripts/check-links.mjs",
     "test": "node --test scripts/*.test.mjs",
+    "topics": "node scripts/topics.mjs",
     "setup:deploy": "node scripts/setup-deploy.mjs"
   },
   "dependencies": {
